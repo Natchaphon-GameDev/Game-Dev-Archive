@@ -9,21 +9,32 @@ export function Mascot() {
   const last = useRef(0)
 
   useEffect(() => {
-    function onScroll() {
+    let rafId: number | null = null
+
+    function update() {
       const max = document.documentElement.scrollHeight - window.innerHeight
       const p = max > 0 ? window.scrollY / max : 0
       setPct(p)
       const now = Date.now()
       if (now - last.current > 80) { setRun((r) => !r); last.current = now }
+      rafId = null
     }
+
+    function onScroll() {
+      if (rafId === null) rafId = requestAnimationFrame(update)
+    }
+
     window.addEventListener('scroll', onScroll, { passive: true })
-    return () => window.removeEventListener('scroll', onScroll)
+    return () => {
+      window.removeEventListener('scroll', onScroll)
+      if (rafId !== null) cancelAnimationFrame(rafId)
+    }
   }, [])
 
   const grid = run ? FRAME_B : FRAME_A
 
   return (
-    <div style={{ position: 'fixed', bottom: 4, left: 46, zIndex: 110, pointerEvents: 'none', transform: `translateX(calc((100vw - 96px) * ${pct}))`, transition: 'transform .15s linear' }}>
+    <div style={{ position: 'fixed', bottom: 4, left: 46, zIndex: 110, pointerEvents: 'none', transform: `translate3d(calc((100vw - 96px) * ${pct}), 0, 0)`, willChange: 'transform' }}>
       <svg width="20" height="20" viewBox="0 0 8 8" shapeRendering="crispEdges">
         {grid.map((row, y) => row.split('').map((c, x) => {
           if (c === '.') return null
