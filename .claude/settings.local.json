@@ -1,0 +1,10 @@
+{
+  "permissions": {
+    "allow": [
+      "Bash(gunzip -c \"/Users/pruek/.claude/projects/-Users-pruek-AI-MyPortClaude/4c79aba5-f761-43d1-a270-7cb07d43ea6e/tool-results/webfetch-1777980061359-la9cch.bin\")",
+      "Bash(tar -t)",
+      "Bash(tar -x)",
+      "Bash(npm run *)"
+    ]
+  }
+}
