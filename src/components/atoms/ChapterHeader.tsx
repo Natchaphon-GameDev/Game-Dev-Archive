@@ -1,4 +1,5 @@
 import { useEffect, useRef, useState } from 'react'
+import { useIsMobile } from '../../hooks/useIsMobile'
 
 interface Props {
   idx: number
@@ -25,6 +26,7 @@ export function ChapterHeader({ idx, title, file, kicker }: Props) {
   const num = String(idx).padStart(2, '0')
   const ref = useRef<HTMLDivElement>(null)
   const [trigger, setTrigger] = useState(false)
+  const isMobile = useIsMobile()
 
   useEffect(() => {
     const el = ref.current
@@ -37,6 +39,23 @@ export function ChapterHeader({ idx, title, file, kicker }: Props) {
   }, [])
 
   const typed = useTypeOn(title, 26, trigger)
+
+  if (isMobile) {
+    return (
+      <div ref={ref} style={{ display: 'grid', gridTemplateColumns: '56px 1fr', alignItems: 'end', gap: 14, padding: '36px 0 14px' }}>
+        <div style={{ borderTop: '2px solid var(--rule)', paddingTop: 8 }}>
+          <div style={{ fontSize: 12, letterSpacing: '0.06em', textTransform: 'uppercase', color: 'var(--muted)' }}>ch.</div>
+          <div style={{ fontFamily: 'var(--display)', fontWeight: 400, fontSize: 32, lineHeight: 1, letterSpacing: '-0.02em', color: 'var(--accent)' }}>{num}</div>
+        </div>
+        <div style={{ borderTop: '2px solid var(--rule)', paddingTop: 8 }}>
+          {kicker && <div className="micro" style={{ marginBottom: 4, fontSize: 11 }}>{kicker}</div>}
+          <h2 style={{ margin: 0, fontFamily: 'var(--display)', fontWeight: 400, fontSize: 22, letterSpacing: '-0.01em', textTransform: 'uppercase', lineHeight: 1.2 }}>
+            {typed || title}<span style={{ animation: 'blink 1s steps(1) infinite', color: 'var(--accent)' }}>_</span>
+          </h2>
+        </div>
+      </div>
+    )
+  }
 
   return (
     <div ref={ref} style={{

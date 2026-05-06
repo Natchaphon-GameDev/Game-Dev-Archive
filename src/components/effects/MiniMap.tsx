@@ -25,7 +25,7 @@ export function MiniMap() {
   }
 
   return (
-    <div style={{ position: 'fixed', top: 52, right: 44, zIndex: 110, background: 'var(--bg)', border: '1px solid var(--rule)', padding: 8, fontFamily: 'var(--mono)' }}>
+    <div id="minimap" style={{ position: 'fixed', top: 52, right: 44, zIndex: 110, background: 'var(--bg)', border: '1px solid var(--rule)', padding: 8, fontFamily: 'var(--mono)' }}>
       <div className="micro" style={{ marginBottom: 6, fontSize: 10, color: 'var(--accent)' }}>● MAP</div>
       <div style={{ display: 'grid', gridTemplateColumns: 'repeat(3, 1fr)', gap: 3, width: 90 }}>
         {LABELS.map((l, i) => (

@@ -344,3 +344,49 @@ a:hover { background: var(--accent); color: #fff; }
   }
   .now-playing-sub { display: none; }
 }
+
+/* ===== MOBILE RESPONSIVE ===== */
+html { overflow-x: hidden; }
+
+@media (max-width: 767px) {
+  /* Cursor: hide on touch devices */
+  #cursor { display: none !important; }
+
+  /* Side rails: collapse to thin border only */
+  .rail-l, .rail-r {
+    width: 8px !important;
+    padding: 0 !important;
+  }
+  .rail-l .rail-tick, .rail-r .rail-tick { display: none; }
+  #rail-progress { display: none; }
+
+  /* Root: trim side margins to match collapsed rails */
+  #root { margin: 40px 8px 26px 8px !important; }
+
+  /* Topbar: hide crumb to prevent overflow */
+  .topbar { grid-template-columns: 1fr auto !important; }
+  .topbar .crumb { display: none !important; }
+  .topbar > div { padding: 0 10px; gap: 6px; }
+  .topbar { font-size: 13px; }
+
+  /* Statusbar: full bleed, fewer columns */
+  .statusbar {
+    left: 8px !important; right: 8px !important;
+    font-size: 11px;
+    gap: 8px;
+    padding: 0 8px;
+    grid-template-columns: 1fr auto auto !important;
+  }
+  /* Hide coords + FPS on mobile — keep scroll% and ONLINE pill */
+  .statusbar > span:nth-child(4),
+  .statusbar > span:nth-child(5) { display: none !important; }
+
+  /* MiniMap: hide on mobile — section headers + scroll% serve as nav */
+  #minimap { display: none !important; }
+
+  /* Pre: prevent horizontal overflow */
+  pre { white-space: pre-wrap !important; overflow-wrap: break-word; max-width: 100%; }
+
+  /* ASCII art: clamp width */
+  .ascii { overflow-x: auto; max-width: 100%; }
+}
