@@ -22,7 +22,7 @@ export const TWEAK_DEFAULTS: Tweaks = {
   monoFont: 'VT323',
   displayFont: 'Press Start 2P',
   scanlines: true,
-  accentShift: true,
+  accentShift: false,
   sound: true,
 }
 

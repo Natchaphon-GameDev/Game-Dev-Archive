@@ -169,19 +169,28 @@ export function Showroom({ open, setOpen }: { open: Game | null; setOpen: (g: Ga
   const outerRef = useRef<HTMLDivElement>(null)
   const railRef = useRef<HTMLDivElement>(null)
   const jumperRef = useRef<HTMLDivElement>(null)
-  const [progress, setProgress] = useState(0)
+  const progressBarRef = useRef<HTMLDivElement>(null)
+  const ambientNumRef = useRef<HTMLDivElement>(null)
+  const scrollPctRef = useRef<HTMLSpanElement>(null)
+  const hintRef = useRef<HTMLDivElement>(null)
   const [active, setActive] = useState(0)
   const isMobile = useIsMobile()
 
   const targetX = useRef(0)
   const currentX = useRef(0)
   const lastActive = useRef(0)
+  const progressRef = useRef(0)
 
   useEffect(() => {
     let rafId: number
     function animate() {
       currentX.current += (targetX.current - currentX.current) * 0.12
       if (railRef.current) railRef.current.style.transform = `translate3d(${currentX.current}px, 0, 0)`
+      const p = progressRef.current
+      if (progressBarRef.current) progressBarRef.current.style.width = `${p * 100}%`
+      if (ambientNumRef.current) ambientNumRef.current.style.transform = `translateX(${(0.5 - p) * 30}vw)`
+      if (scrollPctRef.current) scrollPctRef.current.textContent = Math.round(p * 100).toString().padStart(3, '0') + '%'
+      if (hintRef.current) hintRef.current.style.display = p > 0.001 && p < 0.99 ? '' : 'none'
       rafId = requestAnimationFrame(animate)
     }
     rafId = requestAnimationFrame(animate)
@@ -197,10 +206,10 @@ export function Showroom({ open, setOpen }: { open: Game | null; setOpen: (g: Ga
       const dx = Math.max(0, rail.scrollWidth - rail.parentElement!.clientWidth)
 
       targetX.current = -p * dx
+      progressRef.current = p
 
       const newActive = Math.min(GAMES.length - 1, Math.floor(p * GAMES.length + 0.001))
 
-      setProgress(p)
       if (newActive !== lastActive.current) {
         lastActive.current = newActive
         setActive(newActive)
@@ -258,12 +267,12 @@ export function Showroom({ open, setOpen }: { open: Game | null; setOpen: (g: Ga
         <div style={{ position: 'sticky', top: 40, height: 'calc(100vh - 66px)', overflow: 'hidden', background: 'var(--bg)' }}>
           {/* ambient backdrop */}
           <div aria-hidden style={{ position: 'absolute', inset: 0, zIndex: 0, display: 'grid', gridTemplateRows: '1fr auto', pointerEvents: 'none' }}>
-            <div style={{ fontFamily: 'var(--display)', fontSize: isMobile ? 'min(38vh, 60vw)' : 'min(46vh, 38vw)', color: 'color-mix(in srgb, var(--ink) 6%, transparent)', alignSelf: 'center', justifySelf: 'center', transform: `translateX(${(0.5 - progress) * 30}vw)`, transition: 'transform .15s linear', userSelect: 'none', letterSpacing: '-0.04em' }}>{String(active + 1).padStart(2, '0')}</div>
+            <div ref={ambientNumRef} style={{ fontFamily: 'var(--display)', fontSize: isMobile ? 'min(38vh, 60vw)' : 'min(46vh, 38vw)', color: 'color-mix(in srgb, var(--ink) 6%, transparent)', alignSelf: 'center', justifySelf: 'center', userSelect: 'none', letterSpacing: '-0.04em' }}>{String(active + 1).padStart(2, '0')}</div>
             <div className="micro" style={{ padding: isMobile ? '8px 10px' : '10px 22px', borderTop: '1px solid var(--rule)', display: 'flex', justifyContent: 'space-between', gap: 8, flexWrap: 'wrap' }}>
               <span>▸ <b style={{ color: 'var(--ink)' }}>{currentGame.id} · {currentGame.title}</b></span>
               {!isMobile && <span>engine <b style={{ color: 'var(--ink)' }}>{currentGame.engine}</b></span>}
               {!isMobile && <span>year <b style={{ color: 'var(--ink)' }}>{currentGame.year}</b></span>}
-              <span>scroll <b style={{ color: 'var(--accent)' }}>{Math.round(progress * 100).toString().padStart(3, '0')}%</b></span>
+              <span>scroll <b ref={scrollPctRef} style={{ color: 'var(--accent)' }}>000%</b></span>
             </div>
           </div>
 
@@ -279,7 +288,7 @@ export function Showroom({ open, setOpen }: { open: Game | null; setOpen: (g: Ga
           {/* progress bar + jumper */}
           <div style={{ position: 'absolute', left: 0, right: 0, bottom: 0, height: 56, background: 'var(--bg)', borderTop: '1px solid var(--rule)', display: 'grid', gridTemplateRows: '4px 1fr', zIndex: 2 }}>
             <div style={{ background: 'var(--bg-2)', borderBottom: '1px solid var(--rule)' }}>
-              <div style={{ height: '100%', width: `${progress * 100}%`, background: 'var(--accent)' }} />
+              <div ref={progressBarRef} style={{ height: '100%', width: '0%', background: 'var(--accent)' }} />
             </div>
             {isMobile ? (
               /* Scrollable pill strip on mobile */
@@ -305,7 +314,7 @@ export function Showroom({ open, setOpen }: { open: Game | null; setOpen: (g: Ga
 
           <div aria-hidden style={{ position: 'absolute', left: 0, top: 0, bottom: 56, width: 24, zIndex: 3, background: 'linear-gradient(to right, var(--bg), transparent)' }} />
           <div aria-hidden style={{ position: 'absolute', right: 0, top: 0, bottom: 56, width: 24, zIndex: 3, background: 'linear-gradient(to left, var(--bg), transparent)' }} />
-          {progress > 0.001 && progress < 0.99 && !isMobile && <div className="micro" style={{ position: 'absolute', top: 14, right: 16, padding: '6px 8px', border: '1px solid var(--rule)', background: 'var(--bg)', zIndex: 4 }}>↓ scroll = → travel</div>}
+          {!isMobile && <div ref={hintRef} className="micro" style={{ display: 'none', position: 'absolute', top: 14, right: 16, padding: '6px 8px', border: '1px solid var(--rule)', background: 'var(--bg)', zIndex: 4 }}>↓ scroll = → travel</div>}
         </div>
       </div>
 

@@ -11,7 +11,6 @@ import { Awards } from './components/sections/Awards'
 import { Contact } from './components/sections/Contact'
 
 import { BootSequence } from './components/effects/BootSequence'
-import { GlitchOverlay } from './components/effects/GlitchOverlay'
 import { Achievements } from './components/effects/Achievements'
 import { Mascot } from './components/effects/Mascot'
 import { MiniMap } from './components/effects/MiniMap'
@@ -95,7 +94,6 @@ export default function App() {
       <Awards />
       <Contact />
 
-      <GlitchOverlay />
       <Achievements />
       <Mascot />
       <MiniMap />
